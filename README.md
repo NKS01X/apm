@@ -2,7 +2,7 @@
 
 APM is project and dependency tooling for the [Axiom programming language](https://github.com/NKS01X/axiom). It is being developed in TypeScript while Axiom's compiler moves toward self-hosting. A future Axiom implementation will use the same specifications and compatibility fixtures.
 
-**Current status is an initial development scaffold.** The CLI provides help and version output. Manifest parsing, project commands and dependency installation are planned. APM has not been published to npm.
+**Current status is an initial development scaffold.** The CLI provides help, version and `apm init`. Other project commands and dependency installation are planned. APM has not been published to npm.
 
 ## Develop locally
 
@@ -48,7 +48,7 @@ The [hello example](examples/hello) illustrates this layout. It can be run today
 axiom run examples/hello/src/main.ax
 ```
 
-APM does not read that manifest yet. The [manifest draft](specs/manifest.md) describes the proposed validation rules.
+APM validates this manifest; no command builds from it yet. The [manifest draft](specs/manifest.md) describes the proposed validation rules.
 
 ## Planned workflow
 
@@ -66,7 +66,7 @@ The first release will create projects, validate manifests and invoke the compil
 | apm install --offline | Use cached sources |
 | apm update | Explicitly update resolved dependencies |
 
-These commands are not implemented. Unknown commands currently return a nonzero exit status.
+Only `apm init` is implemented. Other commands return a nonzero exit status.
 
 ## Design
 
