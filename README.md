@@ -1,8 +1,12 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/NKS01X/apm/main/assets/logo.png" alt="APM logo" width="280">
+</p>
+
 # APM — Axiom Package Manager
 
 APM is project and dependency tooling for the [Axiom programming language](https://github.com/NKS01X/axiom). It is being developed in TypeScript while Axiom's compiler moves toward self-hosting. A future Axiom implementation will use the same specifications and compatibility fixtures.
 
-**Current status is an initial development scaffold.** The CLI provides help, version and `apm init`. Other project commands and dependency installation are planned. APM has not been published to npm.
+**Current status is early development.** The CLI provides help, version, `apm init` and `apm run`. Local path dependencies can be parsed and resolved, but no command uses them yet. Dependency installation is planned. APM has not been published to npm.
 
 ## Develop locally
 
@@ -25,7 +29,7 @@ For development without compiling TypeScript first, use:
 npm run dev -- --help
 ```
 
-The Axiom compiler will be an external prerequisite for future project commands. The current scaffold can be checked and built without it.
+`apm run` needs the Axiom compiler: put `axiom` on your PATH or set `APM_AXIOM` to its path. APM itself can be checked, tested and built without it.
 
 ## Proposed project format
 
@@ -48,7 +52,7 @@ The [hello example](examples/hello) illustrates this layout. It can be run today
 axiom run examples/hello/src/main.ax
 ```
 
-APM validates this manifest; no command builds from it yet. The [manifest draft](specs/manifest.md) describes the proposed validation rules.
+`apm run` reads this manifest and passes the entry file to the compiler. The [manifest draft](specs/manifest.md) describes the proposed validation rules.
 
 ## Planned workflow
 
@@ -66,7 +70,7 @@ The first release will create projects, validate manifests and invoke the compil
 | apm install --offline | Use cached sources |
 | apm update | Explicitly update resolved dependencies |
 
-Only `apm init` is implemented. Other commands return a nonzero exit status.
+Only `apm init` and `apm run` are implemented. Other commands return a nonzero exit status.
 
 ## Design
 
@@ -82,7 +86,7 @@ Local path packages are editable. Git dependencies will record exact commits. Re
 src/
   cli.ts          CLI entry point
   index.ts        Shared version and help text
-  commands/       Future project commands
+  commands/       Project commands (init, run)
   manifest/       Manifest parsing and validation
   resolver/       Dependency graph resolution
   lockfile/       Lockfile format and persistence
