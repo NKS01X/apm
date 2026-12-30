@@ -14,7 +14,7 @@ export async function resolve(rootDir: string): Promise<ResolvedPackage[]> {
   const output: ResolvedPackage[] = [];
   const seenNames = new Map<string, string>();
 
-  async function visit(dir: string, chain: string[]): Promise<void> {
+  async function visit(dir: string, chain: string[]): Promise<string> {
     try {
       await stat(dir);
     } catch {
@@ -22,7 +22,7 @@ export async function resolve(rootDir: string): Promise<ResolvedPackage[]> {
     }
     const root = await realpath(dir);
 
-    if (done.has(root)) return;
+    if (done.has(root)) return root;
 
     if (visiting.has(root)) {
       const cyclePath = [...chain, root].join(" → ");
@@ -49,6 +49,7 @@ export async function resolve(rootDir: string): Promise<ResolvedPackage[]> {
     visiting.set(root, manifest.package.name);
     const newChain = [...chain, `${manifest.package.name} (${root})`];
 
+    const dependencies: Record<string, string> = {};
     for (const [alias, spec] of Object.entries(manifest.dependencies)) {
       const childDir = path.resolve(root, spec.path);
       try {
@@ -56,7 +57,7 @@ export async function resolve(rootDir: string): Promise<ResolvedPackage[]> {
       } catch {
         throw new Error(`dependency "${alias}" not found: ${childDir}`);
       }
-      await visit(childDir, newChain);
+      dependencies[alias] = await visit(childDir, newChain);
     }
 
     visiting.delete(root);
@@ -64,10 +65,9 @@ export async function resolve(rootDir: string): Promise<ResolvedPackage[]> {
     output.push({
       name: manifest.package.name,
       root,
-      dependencies: Object.fromEntries(
-        Object.entries(manifest.dependencies).map(([alias, spec]) => [alias, path.resolve(root, spec.path)])
-      ),
+      dependencies,
     });
+    return root;
   }
 
   await visit(rootDir, []);
