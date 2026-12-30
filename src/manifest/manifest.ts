@@ -4,6 +4,7 @@ export interface Manifest {
   manifestVersion: 1;
   package: { name: string; version: string };
   build: { entry: string };
+  dependencies: Record<string, { path: string }>;
 }
 
 const NAME_PATTERN = /^[a-z][a-z0-9-]*$/;
@@ -32,7 +33,7 @@ function checkKeys(table: Record<string, unknown>, allowed: string[], where: str
 export function parseManifest(text: string): Manifest {
   const raw = parse(text, { integersAsBigInt: true });
   
-  checkKeys(raw, ["manifest-version", "package", "build"], "manifest");
+  checkKeys(raw, ["manifest-version", "package", "build", "dependencies"], "manifest");
 
   if (raw["manifest-version"] !== 1n) {
     throw new Error("manifest-version must be 1");
@@ -63,9 +64,31 @@ export function parseManifest(text: string): Manifest {
     throw new Error("build.entry must be a non-empty string");
   }
 
+  const deps = raw.dependencies ?? {};
+  if (!isTable(deps)) throw new Error("[dependencies] must be a table");
+
+  const dependencies: Manifest["dependencies"] = {};
+  for (const [alias, spec] of Object.entries(deps)) {
+    if (!NAME_PATTERN.test(alias)) {
+      throw new Error(`invalid dependency alias: "${alias}"`);
+    }
+    if (!isTable(spec)) {
+      throw new Error(`dependency "${alias}" must be a table`);
+    }
+
+    //to check if only path field is present 
+    checkKeys(spec, ["path"], `dependency "${alias}"`);
+    const path = spec.path;
+    if (typeof path !== "string" || path === "") {
+      throw new Error(`dependency "${alias}".path must be a non-empty string`);
+    }
+    dependencies[alias] = { path };
+  }
+
   return {
     manifestVersion: 1,
     package: { name, version },
     build: { entry },
+    dependencies,
   };
 }

@@ -13,6 +13,7 @@ test("parses a minimal manifest and applies the default entry", () => {
     manifestVersion: 1,
     package: { name: "hello", version: "0.1.0" },
     build: { entry: "src/main.ax" },
+    dependencies: {},
   });
 });
 
