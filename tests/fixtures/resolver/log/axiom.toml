@@ -1,0 +1,8 @@
+manifest-version = 1
+
+[package]
+name = "log"
+version = "1.0.0"
+
+[build]
+entry = "src/main.ax"

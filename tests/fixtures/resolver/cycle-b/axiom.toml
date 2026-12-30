@@ -1,0 +1,11 @@
+manifest-version = 1
+
+[package]
+name = "cycle-b"
+version = "1.0.0"
+
+[build]
+entry = "src/main.ax"
+
+[dependencies]
+a = { path = "../cycle-a" }

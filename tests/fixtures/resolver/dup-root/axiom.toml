@@ -1,0 +1,12 @@
+manifest-version = 1
+
+[package]
+name = "dup-root"
+version = "1.0.0"
+
+[build]
+entry = "src/main.ax"
+
+[dependencies]
+a = { path = "../dup-child-a" }
+b = { path = "../dup-child-b" }

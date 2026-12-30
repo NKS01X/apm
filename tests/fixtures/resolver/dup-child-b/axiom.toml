@@ -1,0 +1,8 @@
+manifest-version = 1
+
+[package]
+name = "dup-child"
+version = "1.0.0"
+
+[build]
+entry = "src/main.ax"
